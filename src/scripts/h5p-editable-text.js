@@ -4,7 +4,6 @@ import Dictionary from '@services/dictionary.js';
 import Main from '@components/main.js';
 import QuestionTypeContract from '@mixins/question-type-contract.js';
 import XAPI from '@mixins/xapi.js';
-import { decode } from 'he';
 import '@styles/h5p-editable-text.scss';
 
 /** @constant {string} DEFAULT_LANGUAGE_TAG Default language tag used if not specified in metadata. */
@@ -54,7 +53,7 @@ export default class EditableText extends H5P.EventDispatcher {
       {
         language: this.language,
         text: this.previousState.main?.text || this.params.text,
-        placeholder: Util.stripHTML(decode(this.params.placeholder)),
+        placeholder: Util.toPlainText(this.params.placeholder),
         userCanEdit: this.params.behaviour.userCanEdit,
         ckeditorIsOpenPermanently: this.params.behaviour.ckeditorIsOpenPermanently,
         backgroundColor: this.previousState.main?.backgroundColor || this.params.backgroundColor,
