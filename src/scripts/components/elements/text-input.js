@@ -1,13 +1,25 @@
 import Util from '@services/util';
+import H5PUtil from '@services/utils-h5p.js';
+import { sanitizeHTML } from '@services/sanitize.js';
 import { getAccessibleContrastColor, roundColorString } from '@services/utils-color.js';
 import './text-input.scss';
 
 /** @constant {number} MINOR_VERSION_INDEX Minor version index. */
 const MINOR_VERSION_INDEX = 2;
 
+/** @constant {string[]} TEXT_TAGS Tags that semantics.json allows for the text. */
+const TEXT_TAGS = H5PUtil.findSemanticsField('text').tags;
+
+/** @constant {string[]} REMOVED_CKE_PLUGINS Plugins for content that would be removed by sanitizing. */
+const REMOVED_CKE_PLUGINS = [
+  'MathType', 'BlockQuote', 'CodeBlock', 'MediaEmbed', 'AutoMediaEmbed',
+  'Image', 'ImageCaption', 'ImageStyle', 'ImageToolbar', 'ImageUpload',
+  'Table', 'TableCaption', 'TableCellProperties', 'TableColumnResize', 'TableProperties', 'TableToolbar',
+];
+
 /** @constant {object} DEFAULT_CKE_CONFIG Config mirroring defautlt html widget in semantics.json. */
 const DEFAULT_CKE_CONFIG = {
-  removePlugins: ['MathType'],
+  removePlugins: REMOVED_CKE_PLUGINS,
   updateSourceElementOnDestroy: true,
   startupFocus: false,
   link: {
@@ -80,6 +92,7 @@ export default class TextInput {
       onChanged: () => {},
     }, callbacks);
 
+    this.params.text = sanitizeHTML(this.params.text, TEXT_TAGS);
     this.text = this.params.text;
 
     this.canBeHidden = true;
@@ -305,6 +318,8 @@ export default class TextInput {
     if (typeof html !== 'string') {
       return;
     }
+
+    html = sanitizeHTML(html, TEXT_TAGS);
 
     this.text = html;
     this.textarea.innerHTML = html;

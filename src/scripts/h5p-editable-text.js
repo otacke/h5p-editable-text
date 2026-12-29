@@ -1,6 +1,8 @@
 import Util from '@services/util.js';
 import H5PUtil from '@services/utils-h5p.js';
 import Dictionary from '@services/dictionary.js';
+import { sanitizePreviousState } from '@services/sanitize.js';
+import { sanitizeColor } from '@services/utils-color.js';
 import Main from '@components/main.js';
 import QuestionTypeContract from '@mixins/question-type-contract.js';
 import XAPI from '@mixins/xapi.js';
@@ -8,6 +10,9 @@ import '@styles/h5p-editable-text.scss';
 
 /** @constant {string} DEFAULT_LANGUAGE_TAG Default language tag used if not specified in metadata. */
 const DEFAULT_LANGUAGE_TAG = 'en';
+
+/** @constant {object} PREVIOUS_STATE_SCHEMA Schema for sanitizing the previous state. Text input sanitizes the text. */
+const PREVIOUS_STATE_SCHEMA = { main: { text: 'string', backgroundColor: sanitizeColor } };
 
 export default class EditableText extends H5P.EventDispatcher {
   /**
@@ -44,7 +49,7 @@ export default class EditableText extends H5P.EventDispatcher {
     this.dictionary = new Dictionary();
     this.dictionary.fill({ l10n: this.params.l10n, a11y: this.params.a11y });
 
-    this.previousState = extras?.previousState || {};
+    this.previousState = sanitizePreviousState(extras?.previousState, PREVIOUS_STATE_SCHEMA) ?? {};
     this.language = extras?.metadata?.language || extras?.metadata?.defaultLanguage || DEFAULT_LANGUAGE_TAG;
     this.languageTag = Util.formatLanguageCode(this.language);
 
